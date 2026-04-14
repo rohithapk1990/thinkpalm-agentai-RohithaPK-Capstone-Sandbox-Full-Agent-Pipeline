@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Test Automation Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            padding: 40px;
+        }
+        
+        .config-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .config-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .form-group {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .api-token-group {
+            position: relative;
+        }
+        
+        .api-token-group input {
+            padding-right: 120px;
+        }
+        
+        .token-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .button-section {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.2);
+            transition: left 0.3s;
+        }
+        
+        .btn:hover:before {
+            left: 100%;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .output-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+        }
+        
+        .output-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .output-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .output-card .icon {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .output-content {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .model-info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .module-description {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .button-section {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .output-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>AI-Powered Test Automation Assistant</h1>
+            <p>Generate comprehensive test cases, Playwright scripts, and coverage analysis using AI</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="status-message" id="statusMessage"></div>
+            
+            <div class="config-section">
+                <h2>Configuration</h2>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="moduleSelect">Select Module</label>
+                        <select id="moduleSelect">
+                            <option value="">Choose a module...</option>
+                            <option value="login">Login</option>
+                            <option value="add_to_cart">Add Multiple Products to Cart</option>
+                            <option value="remove_from_cart">Remove Product from Cart</option>
+                            <option value="logout">Logout</option>
+                            <option value="complete_flow">Complete Shopping Flow</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group api-token-group">
+                        <label for="apiToken">OpenRouter API Token</label>
+                        <input type="password" id="apiToken" placeholder="Enter your OpenRouter API key">
+                        <button class="token-toggle" onclick="toggleTokenVisibility()">Show</button>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="modelSelect">AI Model</label>
+                        <select id="modelSelect">
+                            <option value="mistralai/mistral-7b-instruct">Mistral 7B Instruct</option>
+                            <option value="meta-llama/llama-3-8b-instruct">LLaMA 3 8B Instruct</option>
+                            <option value="google/gemma-7b-it">Gemma 7B IT</option>
+                            <option value="anthropic/claude-3-haiku">Claude 3 Haiku</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="featureDescription">Feature Description</label>
+                        <textarea id="featureDescription" placeholder="Enter your feature description here..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="module-description" id="moduleDescription" style="display: none;">
+                <strong>Module Description:</strong>
+                <p id="moduleDescriptionText"></p>
+            </div>
+            
+            <div class="button-section">
+                <button class="btn btn-primary" onclick="generateTestCases()" id="generateTestCasesBtn">
+                    Generate Test Cases
+                </button>
+                <button class="btn btn-secondary" onclick="generatePlaywrightScript()" id="generatePlaywrightBtn">
+                    Generate Playwright Script
+                </button>
+                <button class="btn btn-success" onclick="generateCoverageReport()" id="generateCoverageBtn">
+                    Report Coverage Gap
+                </button>
+                <button class="btn btn-warning" onclick="generateAll()" id="generateAllBtn">
+                    Generate All
+                </button>
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p id="loadingText">Generating test assets...</p>
+            </div>
+            
+            <div class="output-section">
+                <div class="output-card">
+                    <h3>
+                        <div class="icon">G</div>
+                        Gherkin Test Cases
+                    </h3>
+                    <div id="gherkinOutput" class="output-content">
+                        Gherkin test cases will appear here...
+                    </div>
+                </div>
+                
+                <div class="output-card">
+                    <h3>
+                        <div class="icon">P</div>
+                        Playwright Script
+                    </h3>
+                    <div id="playwrightOutput" class="output-content">
+                        Playwright Python script will appear here...
+                    </div>
+                </div>
+                
+                <div class="output-card">
+                    <h3>
+                        <div class="icon">C</div>
+                        Coverage Report
+                    </h3>
+                    <div id="coverageOutput" class="output-content">
+                        Coverage analysis will appear here...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Module descriptions
+        const moduleDescriptions = {
+            'login': 'User authentication functionality including valid/invalid credentials, error handling, and session management.',
+            'add_to_cart': 'Adding multiple products to shopping cart, cart validation, and cart state management.',
+            'remove_from_cart': 'Removing products from cart, empty cart validation, and cart update functionality.',
+            'logout': 'User session termination, logout from different pages, and session cleanup.',
+            'complete_flow': 'End-to-end shopping flow: login, add products, remove products, and logout.'
+        };
+        
+        // Sample feature descriptions for each module
+        const sampleFeatures = {
+            'login': 'User logs into the SauceDemo application with valid credentials, invalid credentials are rejected with appropriate error messages, and locked out users cannot access the system.',
+            'add_to_cart': 'User adds multiple products to the shopping cart from the inventory page, cart badge updates to show correct item count, and products are successfully added to cart.',
+            'remove_from_cart': 'User removes a single product from the shopping cart, cart updates to reflect the removal, and cart badge shows correct remaining item count.',
+            'logout': 'User logs out from the application, session is terminated, and user is redirected to login page.',
+            'complete_flow': 'User logs into SauceDemo, adds multiple products to cart, removes one product from cart, and logs out successfully.'
+        };
+        
+        // Toggle API token visibility
+        function toggleTokenVisibility() {
+            const tokenInput = document.getElementById('apiToken');
+            const toggleBtn = document.querySelector('.token-toggle');
+            
+            if (tokenInput.type === 'password') {
+                tokenInput.type = 'text';
+                toggleBtn.textContent = 'Hide';
+            } else {
+                tokenInput.type = 'password';
+                toggleBtn.textContent = 'Show';
+            }
+        }
+        
+        // Show/hide module description
+        document.getElementById('moduleSelect').addEventListener('change', function() {
+            const module = this.value;
+            const descriptionDiv = document.getElementById('moduleDescription');
+            const descriptionText = document.getElementById('moduleDescriptionText');
+            const featureTextarea = document.getElementById('featureDescription');
+            
+            if (module && moduleDescriptions[module]) {
+                descriptionText.textContent = moduleDescriptions[module];
+                descriptionDiv.style.display = 'block';
+                featureTextarea.value = sampleFeatures[module] || '';
+            } else {
+                descriptionDiv.style.display = 'none';
+                featureTextarea.value = '';
+            }
+        });
+        
+        // Show status message
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.textContent = message;
+            statusDiv.className = `status-message status-${type}`;
+            statusDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Show loading
+        function showLoading(text = 'Generating test assets...') {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('loadingText').textContent = text;
+            disableButtons(true);
+        }
+        
+        // Hide loading
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+            disableButtons(false);
+        }
+        
+        // Disable/enable buttons
+        function disableButtons(disabled) {
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(btn => btn.disabled = disabled);
+        }
+        
+        // Call OpenRouter API
+        async function callOpenRouter(prompt, model) {
+            const apiToken = document.getElementById('apiToken').value;
+            
+            if (!apiToken) {
+                throw new Error('OpenRouter API token is required');
+            }
+            
+            const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${apiToken}`,
+                    'Content-Type': 'application/json',
+                    'HTTP-Referer': window.location.origin,
+                    'X-Title': 'AI Test Automation Assistant'
+                },
+                body: JSON.stringify({
+                    model: model,
+                    messages: [
+                        {
+                            role: 'user',
+                            content: prompt
+                        }
+                    ],
+                    max_tokens: 2000,
+                    temperature: 0.7
+                })
+            });
+            
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.error?.message || `HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            return data.choices[0].message.content;
+        }
+        
+        // Generate test cases
+        async function generateTestCases() {
+            try {
+                showLoading('Generating Gherkin test cases...');
+                
+                const module = document.getElementById('moduleSelect').value;
+                const featureDescription = document.getElementById('featureDescription').value;
+                const model = document.getElementById('modelSelect').value;
+                
+                if (!module || !featureDescription) {
+                    throw new Error('Please select a module and provide feature description');
+                }
+                
+                const prompt = `Generate comprehensive BDD/Gherkin test cases for the following SauceDemo feature:
+
+Module: ${module}
+Feature Description: ${featureDescription}
+
+Requirements:
+- Use proper BDD format (Feature, Scenario, Given, When, Then)
+- Cover positive scenarios, negative scenarios, and edge cases
+- Include at least 3-5 scenarios
+- Focus on the specific module functionality
+- Make scenarios realistic and testable
+
+Target Application: SauceDemo (https://www.saucedemo.com/)
+
+Please provide only the Gherkin code without explanations.`;
+                
+                const result = await callOpenRouter(prompt, model);
+                document.getElementById('gherkinOutput').textContent = result;
+                
+                showStatus('Gherkin test cases generated successfully!', 'success');
+                
+            } catch (error) {
+                showStatus(`Error: ${error.message}`, 'error');
+                console.error('Error generating test cases:', error);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // Generate Playwright script
+        async function generatePlaywrightScript() {
+            try {
+                showLoading('Generating Playwright Python script...');
+                
+                const module = document.getElementById('moduleSelect').value;
+                const featureDescription = document.getElementById('featureDescription').value;
+                const model = document.getElementById('modelSelect').value;
+                
+                if (!module || !featureDescription) {
+                    throw new Error('Please select a module and provide feature description');
+                }
+                
+                const prompt = `Generate a complete Playwright Python test script for the following SauceDemo feature:
+
+Module: ${module}
+Feature Description: ${featureDescription}
+
+Requirements:
+- Use Playwright with Python
+- Follow best practices (Page Object Model, proper waits, assertions)
+- Include setup/teardown logic
+- Add comprehensive error handling and logging
+- Use realistic SauceDemo selectors:
+  - Username: #user-name
+  - Password: #password
+  - Login button: #login-button
+  - Cart icon: .shopping_cart_link
+  - Menu button: #react-burger-menu-btn
+  - Logout link: #logout_sidebar_link
+- Make the script runnable with pytest
+- Include comments for clarity
+
+Target Application: SauceDemo (https://www.saucedemo.com/)
+
+Please provide only the Python code without explanations.`;
+                
+                const result = await callOpenRouter(prompt, model);
+                document.getElementById('playwrightOutput').textContent = result;
+                
+                showStatus('Playwright script generated successfully!', 'success');
+                
+            } catch (error) {
+                showStatus(`Error: ${error.message}`, 'error');
+                console.error('Error generating Playwright script:', error);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // Generate coverage report
+        async function generateCoverageReport() {
+            try {
+                showLoading('Generating coverage gap analysis...');
+                
+                const module = document.getElementById('moduleSelect').value;
+                const featureDescription = document.getElementById('featureDescription').value;
+                const model = document.getElementById('modelSelect').value;
+                
+                if (!module || !featureDescription) {
+                    throw new Error('Please select a module and provide feature description');
+                }
+                
+                const prompt = `Generate a comprehensive coverage gap analysis for the following SauceDemo feature:
+
+Module: ${module}
+Feature Description: ${featureDescription}
+
+Requirements:
+- Identify missing test cases and scenarios
+- Suggest additional test scenarios for better coverage
+- Categorize gaps by priority (High, Medium, Low)
+- Include edge cases, performance, security, and accessibility testing
+- Provide actionable recommendations
+- Focus on SauceDemo specific context
+
+Target Application: SauceDemo (https://www.saucedemo.com/)
+
+Please provide a structured coverage analysis report with clear sections and bullet points.`;
+                
+                const result = await callOpenRouter(prompt, model);
+                document.getElementById('coverageOutput').textContent = result;
+                
+                showStatus('Coverage report generated successfully!', 'success');
+                
+            } catch (error) {
+                showStatus(`Error: ${error.message}`, 'error');
+                console.error('Error generating coverage report:', error);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // Generate all
+        async function generateAll() {
+            try {
+                showLoading('Generating all test assets...');
+                
+                const module = document.getElementById('moduleSelect').value;
+                const featureDescription = document.getElementById('featureDescription').value;
+                const model = document.getElementById('modelSelect').value;
+                
+                if (!module || !featureDescription) {
+                    throw new Error('Please select a module and provide feature description');
+                }
+                
+                // Generate all three in parallel
+                const [gherkinResult, playwrightResult, coverageResult] = await Promise.all([
+                    generateGherkinInternal(module, featureDescription, model),
+                    generatePlaywrightInternal(module, featureDescription, model),
+                    generateCoverageInternal(module, featureDescription, model)
+                ]);
+                
+                document.getElementById('gherkinOutput').textContent = gherkinResult;
+                document.getElementById('playwrightOutput').textContent = playwrightResult;
+                document.getElementById('coverageOutput').textContent = coverageResult;
+                
+                showStatus('All test assets generated successfully!', 'success');
+                
+            } catch (error) {
+                showStatus(`Error: ${error.message}`, 'error');
+                console.error('Error generating all assets:', error);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // Internal functions for parallel execution
+        async function generateGherkinInternal(module, featureDescription, model) {
+            const prompt = `Generate comprehensive BDD/Gherkin test cases for the following SauceDemo feature:
+
+Module: ${module}
+Feature Description: ${featureDescription}
+
+Requirements:
+- Use proper BDD format (Feature, Scenario, Given, When, Then)
+- Cover positive scenarios, negative scenarios, and edge cases
+- Include at least 3-5 scenarios
+- Focus on the specific module functionality
+- Make scenarios realistic and testable
+
+Target Application: SauceDemo (https://www.saucedemo.com/)
+
+Please provide only the Gherkin code without explanations.`;
+            
+            return await callOpenRouter(prompt, model);
+        }
+        
+        async function generatePlaywrightInternal(module, featureDescription, model) {
+            const prompt = `Generate a complete Playwright Python test script for the following SauceDemo feature:
+
+Module: ${module}
+Feature Description: ${featureDescription}
+
+Requirements:
+- Use Playwright with Python
+- Follow best practices (Page Object Model, proper waits, assertions)
+- Include setup/teardown logic
+- Add comprehensive error handling and logging
+- Use realistic SauceDemo selectors
+- Make the script runnable with pytest
+- Include comments for clarity
+
+Target Application: SauceDemo (https://www.saucedemo.com/)
+
+Please provide only the Python code without explanations.`;
+            
+            return await callOpenRouter(prompt, model);
+        }
+        
+        async function generateCoverageInternal(module, featureDescription, model) {
+            const prompt = `Generate a comprehensive coverage gap analysis for the following SauceDemo feature:
+
+Module: ${module}
+Feature Description: ${featureDescription}
+
+Requirements:
+- Identify missing test cases and scenarios
+- Suggest additional test scenarios for better coverage
+- Categorize gaps by priority (High, Medium, Low)
+- Include edge cases, performance, security, and accessibility testing
+- Provide actionable recommendations
+- Focus on SauceDemo specific context
+
+Target Application: SauceDemo (https://www.saucedemo.com/)
+
+Please provide a structured coverage analysis report with clear sections and bullet points.`;
+            
+            return await callOpenRouter(prompt, model);
+        }
+        
+        // Initialize with default module
+        window.onload = function() {
+            // Set default module
+            document.getElementById('moduleSelect').value = 'complete_flow';
+            document.getElementById('moduleSelect').dispatchEvent(new Event('change'));
+        };
+    </script>
+</body>
+</html>

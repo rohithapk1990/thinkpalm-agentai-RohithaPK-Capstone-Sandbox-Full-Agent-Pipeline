@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Automation Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            padding: 40px;
+        }
+        
+        .input-section {
+            margin-bottom: 40px;
+        }
+        
+        .input-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        .feature-input {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        .feature-input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        
+        .button-section {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.2);
+            transition: left 0.3s;
+        }
+        
+        .btn:hover:before {
+            left: 100%;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .output-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+        
+        .output-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .output-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .output-card .icon {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .output-content {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .sample-feature {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        
+        .sample-feature h4 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+        
+        .sample-feature p {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+            
+            .button-section {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .output-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>AI Test Automation Generator</h1>
+            <p>Generate comprehensive test cases and Playwright scripts from feature descriptions</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="sample-feature">
+                <h4>Sample Feature Input:</h4>
+                <p>"User logs into the application with valid credentials, adds multiple products to the cart, removes one product from the cart, and logs out successfully."</p>
+            </div>
+            
+            <div class="input-section">
+                <h2>Feature Description</h2>
+                <textarea 
+                    id="featureInput" 
+                    class="feature-input" 
+                    placeholder="Enter your feature description here...&#10;&#10;Example: User logs into the application with valid credentials, adds multiple products to the cart, removes one product from the cart, and logs out successfully."
+                ></textarea>
+            </div>
+            
+            <div class="button-section">
+                <button class="btn btn-primary" onclick="generateTestCases()">
+                    Generate Test Cases
+                </button>
+                <button class="btn btn-secondary" onclick="generatePlaywrightScript()">
+                    Generate Playwright Script
+                </button>
+                <button class="btn btn-success" onclick="generateAll()">
+                    Generate All
+                </button>
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Generating test assets...</p>
+            </div>
+            
+            <div class="output-section">
+                <div class="output-card">
+                    <h3>
+                        <div class="icon">G</div>
+                        Gherkin Test Cases
+                    </h3>
+                    <div id="gherkinOutput" class="output-content">
+                        Gherkin test cases will appear here...
+                    </div>
+                </div>
+                
+                <div class="output-card">
+                    <h3>
+                        <div class="icon">P</div>
+                        Playwright Script
+                    </h3>
+                    <div id="playwrightOutput" class="output-content">
+                        Playwright Python script will appear here...
+                    </div>
+                </div>
+                
+                <div class="output-card">
+                    <h3>
+                        <div class="icon">C</div>
+                        Coverage Report
+                    </h3>
+                    <div id="coverageOutput" class="output-content">
+                        Coverage analysis will appear here...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Sample data for demonstration
+        const sampleGherkin = `Feature: SauceDemo E-commerce Flow
+
+  Scenario: Successful login with valid credentials
+    Given I am on the SauceDemo login page
+    When I enter username "standard_user" in the username field
+    And I enter password "secret_sauce" in the password field
+    And I click the login button
+    Then I should be redirected to the inventory page
+    And I should see the products header
+
+  Scenario: Add multiple products to cart
+    Given I am logged in as "standard_user"
+    And I am on the inventory page
+    When I add "Sauce Labs Backpack" to cart
+    And I add "Sauce Labs Bike Light" to cart
+    And I add "Sauce Labs Bolt T-Shirt" to cart
+    Then the cart badge should show "3"
+    And the cart icon should be visible
+
+  Scenario: Remove single product from cart
+    Given I have multiple products in my cart
+    And I am on the cart page
+    When I remove "Sauce Labs Bike Light" from cart
+    Then the cart should contain 2 products
+    And "Sauce Labs Bike Light" should not be visible in cart
+
+  Scenario: Complete shopping flow with logout
+    Given I am logged in as "standard_user"
+    When I add 2 products to cart
+    And I navigate to cart
+    And I remove 1 product from cart
+    And I click the menu button
+    And I click the logout link
+    Then I should be redirected to the login page
+    And the session should be terminated`;
+
+        const samplePlaywright = `import logging
+import pytest
+from playwright.sync_api import sync_playwright
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+class SauceDemoTest:
+    def test_complete_shopping_flow(self):
+        """Complete test flow: login, add products, remove product, logout"""
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=False)
+            page = browser.new_page()
+            
+            try:
+                # Navigate to login page
+                page.goto("https://www.saucedemo.com")
+                
+                # Login
+                page.fill("#user-name", "standard_user")
+                page.fill("#password", "secret_sauce")
+                page.click("#login-button")
+                
+                # Add products to cart
+                page.locator("button[data-test='add-to-cart-sauce-labs-backpack']").click()
+                page.locator("button[data-test='add-to-cart-sauce-labs-bike-light']").click()
+                
+                # Navigate to cart
+                page.click(".shopping_cart_link")
+                
+                # Remove product
+                page.locator("button[data-test='remove-sauce-labs-bike-light']").click()
+                
+                # Logout
+                page.click("#react-burger-menu-btn")
+                page.click("#logout_sidebar_link")
+                
+                logger.info("Test completed successfully")
+                
+            except Exception as e:
+                logger.error(f"Test failed: {str(e)}")
+                raise
+            finally:
+                browser.close()`;
+
+        const sampleCoverage = `# Coverage Analysis Report
+
+## Current Coverage
+- Login scenarios: 100%
+- Cart operations: 85%
+- Logout functionality: 90%
+
+## Coverage Gaps
+1. Checkout process
+2. Product sorting
+3. Error handling
+4. Performance testing
+5. Security testing
+
+## Recommendations
+- Implement checkout flow tests
+- Add product sorting validation
+- Include error scenario testing
+- Add performance benchmarks
+- Implement security test cases`;
+
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        function generateTestCases() {
+            showLoading();
+            
+            setTimeout(() => {
+                document.getElementById('gherkinOutput').textContent = sampleGherkin;
+                hideLoading();
+            }, 1500);
+        }
+
+        function generatePlaywrightScript() {
+            showLoading();
+            
+            setTimeout(() => {
+                document.getElementById('playwrightOutput').textContent = samplePlaywright;
+                hideLoading();
+            }, 1500);
+        }
+
+        function generateAll() {
+            showLoading();
+            
+            setTimeout(() => {
+                document.getElementById('gherkinOutput').textContent = sampleGherkin;
+                document.getElementById('playwrightOutput').textContent = samplePlaywright;
+                document.getElementById('coverageOutput').textContent = sampleCoverage;
+                hideLoading();
+            }, 2000);
+        }
+
+        // Auto-populate sample feature on load
+        window.onload = function() {
+            document.getElementById('featureInput').value = "User logs into the application with valid credentials, adds multiple products to the cart, removes one product from the cart, and logs out successfully.";
+        };
+    </script>
+</body>
+</html>
