@@ -14,6 +14,7 @@ sys.path.insert(0, project_root)
 from orchestrator.pipeline import PipelineOrchestrator
 from tools.memory_tool import MemoryTool
 from tools.file_tool import FileTool
+from tools.jira_tool import JiraTool
 
 logging.basicConfig(
     level=logging.INFO,

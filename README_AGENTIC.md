@@ -26,6 +26,8 @@ FileTool → Save Files
     ↓
 TestRunnerTool → Execute Tests
     ↓
+JiraTool → Create Tickets (if failures)
+    ↓
 AnalysisAgent (AI) → Coverage Analysis
     ↓
 MemoryTool → Store Results
@@ -48,7 +50,8 @@ Suacedemo/
 │   ├── memory_tool.py        # Persistent memory storage
 │   ├── file_tool.py          # File operations
 │   ├── test_runner_tool.py   # Test execution
-│   └── report_tool.py        # Report generation
+│   ├── report_tool.py        # Report generation
+│   └── jira_tool.py         # Jira integration
 │
 ├── orchestrator/              # Pipeline coordination
 │   ├── __init__.py
@@ -86,7 +89,20 @@ OPENROUTER_MODEL=openai/gpt-3.5-turbo
 
 **Note:** If you don't have an API key, the system will use fallback templates and still work (without AI-generated content).
 
-### 3. Run the Pipeline
+### 3. Configure Jira Integration (Optional)
+
+To enable automatic Jira ticket creation for test failures, add the following to your `.env` file:
+
+```bash
+JIRA_URL=https://your-domain.atlassian.net
+JIRA_EMAIL=your_email@example.com
+JIRA_API_TOKEN=your_jira_api_token
+JIRA_PROJECT_KEY=TEST
+```
+
+**Note:** If Jira credentials are not configured, the system will use mock mode and log the actions it would take without actually creating tickets.
+
+### 4. Run the Pipeline
 
 ```bash
 # Generate test cases and scripts for a feature
@@ -212,6 +228,14 @@ python main.py clear --confirm
 - Generate Allure reports (if configured)
 - Open reports in browser
 
+#### JiraTool
+- Create Jira tickets for test failures
+- Update ticket status
+- Add comments with test results
+- Search for existing tickets using JQL
+- Fetch user stories from Jira issues for test case generation
+- Mock mode for development without Jira credentials
+
 ### Orchestrator
 
 #### PipelineOrchestrator
@@ -227,9 +251,10 @@ python main.py clear --confirm
 3. **Step 2:** ScriptAgent generates Playwright scripts
 4. **Step 3:** FileTool saves generated files
 5. **Step 4:** TestRunnerTool executes tests
-6. **Step 5:** AnalysisAgent analyzes coverage gaps
-7. **Step 6:** MemoryTool stores all results
-8. **Step 7:** ReportTool generates reports
+6. **Step 5:** JiraTool creates tickets for test failures (if configured)
+7. **Step 6:** AnalysisAgent analyzes coverage gaps
+8. **Step 7:** MemoryTool stores all results
+9. **Step 8:** ReportTool generates reports
 9. **Output:** Complete test suite with coverage analysis
 
 ## 🔐 Configuration
@@ -240,6 +265,12 @@ python main.py clear --confirm
 # OpenRouter API Configuration
 OPENROUTER_API_KEY=your_api_key_here
 OPENROUTER_MODEL=openai/gpt-3.5-turbo
+
+# Jira Integration (Optional)
+JIRA_URL=https://your-domain.atlassian.net
+JIRA_EMAIL=your_email@example.com
+JIRA_API_TOKEN=your_jira_api_token
+JIRA_PROJECT_KEY=TEST
 
 # Optional: Custom paths
 BASE_URL=https://www.saucedemo.com

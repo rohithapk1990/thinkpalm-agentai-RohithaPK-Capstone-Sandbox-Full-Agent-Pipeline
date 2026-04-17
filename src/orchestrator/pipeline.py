@@ -17,6 +17,7 @@ from tools.memory_tool import MemoryTool
 from tools.file_tool import FileTool
 from tools.test_runner_tool import TestRunnerTool
 from tools.report_tool import ReportTool
+from tools.jira_tool import JiraTool
 
 logging.basicConfig(
     level=logging.INFO,
@@ -48,6 +49,7 @@ class PipelineOrchestrator:
         self.file_tool = FileTool(project_root)
         self.test_runner_tool = TestRunnerTool(project_root)
         self.report_tool = ReportTool(project_root)
+        self.jira_tool = JiraTool()
         
         # Initialize agents
         self.testcase_agent = TestCaseAgent()
@@ -69,8 +71,9 @@ class PipelineOrchestrator:
         2. ScriptAgent generates Playwright scripts
         3. FileTool saves files (if save_files=True)
         4. TestRunnerTool executes tests (if run_tests=True)
-        5. AnalysisAgent analyzes coverage gaps
-        6. MemoryTool stores results
+        5. JiraTool creates tickets for test failures (if run_tests=True and failures exist)
+        6. AnalysisAgent analyzes coverage gaps
+        7. MemoryTool stores results
         
         Args:
             feature_description: Description of the feature to test
@@ -83,6 +86,17 @@ class PipelineOrchestrator:
             Dictionary with pipeline execution results
         """
         logger.info(f"Starting pipeline for feature: {feature_description}")
+        
+        # Validate input
+        if not feature_description or not feature_description.strip():
+            error_msg = "Feature description cannot be empty. Please provide a valid feature description or fetch a user story from Jira."
+            logger.error(f"Validation failed: {error_msg}")
+            return {
+                "feature": feature_description,
+                "steps": [],
+                "success": False,
+                "error": error_msg
+            }
         
         results = {
             "feature": feature_description,
@@ -141,8 +155,16 @@ class PipelineOrchestrator:
                 if not step_result["success"]:
                     logger.warning("Tests failed, but continuing pipeline...")
             
-            # Step 5: Analyze coverage
-            logger.info("Step 5: Analyzing coverage gaps...")
+            # Step 5: Create Jira tickets for failures
+            jira_tickets = []
+            if run_tests and test_results and not step_result.get("success", True):
+                logger.info("Step 5: Creating Jira tickets for test failures...")
+                step_result = self._step_create_jira_tickets(feature_description, test_results)
+                results["steps"].append(step_result)
+                jira_tickets = step_result.get("jira_tickets", [])
+            
+            # Step 6: Analyze coverage
+            logger.info("Step 6: Analyzing coverage gaps...")
             step_result = self._step_analyze_coverage(
                 feature_description,
                 gherkin_content,
@@ -152,8 +174,8 @@ class PipelineOrchestrator:
             
             coverage_analysis = step_result.get("coverage_analysis")
             
-            # Step 6: Store in memory
-            logger.info("Step 6: Storing results in memory...")
+            # Step 7: Store in memory
+            logger.info("Step 7: Storing results in memory...")
             step_result = self._step_store_memory(
                 feature_description,
                 gherkin_content,
@@ -165,8 +187,8 @@ class PipelineOrchestrator:
             
             results["run_id"] = step_result.get("run_id")
             
-            # Step 7: Generate reports
-            logger.info("Step 7: Generating reports...")
+            # Step 8: Generate reports
+            logger.info("Step 8: Generating reports...")
             if test_results:
                 step_result = self._step_generate_reports(
                     test_results,
@@ -177,9 +199,13 @@ class PipelineOrchestrator:
             logger.info("Pipeline completed successfully")
             
         except Exception as e:
-            logger.error(f"Pipeline failed: {str(e)}")
+            import traceback
+            error_msg = str(e)
+            stack_trace = traceback.format_exc()
+            logger.error(f"Pipeline failed: {error_msg}\nStack trace:\n{stack_trace}")
             results["success"] = False
-            results["error"] = str(e)
+            results["error"] = error_msg
+            results["stack_trace"] = stack_trace
         
         return results
     
@@ -203,11 +229,15 @@ class PipelineOrchestrator:
             }
             
         except Exception as e:
-            logger.error(f"Failed to generate test cases: {str(e)}")
+            import traceback
+            error_msg = str(e)
+            stack_trace = traceback.format_exc()
+            logger.error(f"Failed to generate test cases: {error_msg}\nStack trace:\n{stack_trace}")
             return {
                 "step": "generate_testcases",
                 "success": False,
-                "error": str(e)
+                "error": error_msg,
+                "stack_trace": stack_trace
             }
     
     def _step_generate_scripts(self, gherkin_content: str) -> dict:
@@ -253,7 +283,13 @@ class PipelineOrchestrator:
         try:
             # Generate filenames if not provided
             if not feature_filename:
-                feature_filename = feature_description.replace(" ", "_").lower()
+                # Remove invalid characters and replace spaces with underscores
+                import re
+                feature_filename = re.sub(r'[^\w\s-]', '', feature_description)  # Remove special chars
+                feature_filename = feature_filename.replace(" ", "_").lower()  # Replace spaces
+                feature_filename = feature_filename.replace("\n", "_").replace("\r", "_")  # Remove newlines
+                feature_filename = re.sub(r'_+', '_', feature_filename)  # Replace multiple underscores with single
+                feature_filename = feature_filename.strip('_')  # Remove leading/trailing underscores
             
             if not script_filename:
                 script_filename = f"test_{feature_filename}"
@@ -278,11 +314,15 @@ class PipelineOrchestrator:
             }
             
         except Exception as e:
-            logger.error(f"Failed to save files: {str(e)}")
+            import traceback
+            error_msg = str(e)
+            stack_trace = traceback.format_exc()
+            logger.error(f"Failed to save files: {error_msg}\nStack trace:\n{stack_trace}")
             return {
                 "step": "save_files",
                 "success": False,
-                "error": str(e)
+                "error": error_msg,
+                "stack_trace": stack_trace
             }
     
     def _step_run_tests(self, script_filename: str = None) -> dict:
@@ -318,18 +358,71 @@ class PipelineOrchestrator:
             }
             
         except Exception as e:
+            import traceback
             error_msg = str(e)
-            logger.error(f"Failed to run tests: {error_msg}")
+            stack_trace = traceback.format_exc()
+            logger.error(f"Failed to run tests: {error_msg}\nStack trace:\n{stack_trace}")
             return {
                 "step": "run_tests",
                 "success": False,
-                "error": error_msg if error_msg else "Unknown error occurred during test execution"
+                "error": error_msg if error_msg else "Unknown error occurred during test execution",
+                "stack_trace": stack_trace
+            }
+    
+    def _step_create_jira_tickets(self, feature_description: str, test_results: dict) -> dict:
+        """Step 5: Create Jira tickets for test failures"""
+        try:
+            jira_tickets = []
+            
+            # Check if there are failed tests
+            if test_results and isinstance(test_results, dict):
+                test_result_data = test_results.get('test_results', {})
+                failed_tests = test_result_data.get('failed', [])
+                
+                if failed_tests:
+                    project_key = os.getenv('JIRA_PROJECT_KEY', 'TEST')
+                    
+                    for failed_test in failed_tests:
+                        test_name = failed_test.get('name', 'Unknown Test')
+                        error_message = failed_test.get('error', 'Unknown error')
+                        
+                        # Create Jira ticket for each failed test
+                        issue_key = self.jira_tool.create_test_failure_ticket(
+                            test_name=test_name,
+                            error_message=error_message,
+                            feature=feature_description,
+                            project_key=project_key
+                        )
+                        
+                        if issue_key:
+                            jira_tickets.append({
+                                'test_name': test_name,
+                                'issue_key': issue_key
+                            })
+                            logger.info(f"Created Jira ticket {issue_key} for failed test: {test_name}")
+                
+                # Add test results as comment to all created tickets
+                for ticket in jira_tickets:
+                    self.jira_tool.add_test_results_comment(ticket['issue_key'], test_results)
+            
+            return {
+                "step": "create_jira_tickets",
+                "success": True,
+                "jira_tickets": jira_tickets
+            }
+            
+        except Exception as e:
+            logger.error(f"Failed to create Jira tickets: {str(e)}")
+            return {
+                "step": "create_jira_tickets",
+                "success": False,
+                "error": str(e)
             }
     
     def _step_analyze_coverage(self, feature_description: str,
                                gherkin_content: str,
                                test_results: dict = None) -> dict:
-        """Step 5: Analyze coverage gaps"""
+        """Step 6: Analyze coverage gaps"""
         try:
             existing_features = self.file_tool.list_feature_files()
             

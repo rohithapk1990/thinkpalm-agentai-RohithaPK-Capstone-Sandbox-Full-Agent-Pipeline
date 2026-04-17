@@ -13,6 +13,7 @@ import streamlit as st
 from orchestrator.pipeline import PipelineOrchestrator
 from tools.memory_tool import MemoryTool
 from tools.file_tool import FileTool
+from tools.jira_tool import JiraTool
 
 # Page configuration
 st.set_page_config(
@@ -69,6 +70,8 @@ if 'memory_tool' not in st.session_state:
     st.session_state.memory_tool = MemoryTool()
 if 'file_tool' not in st.session_state:
     st.session_state.file_tool = FileTool()
+if 'jira_tool' not in st.session_state:
+    st.session_state.jira_tool = JiraTool()
 if 'last_results' not in st.session_state:
     st.session_state.last_results = None
 
@@ -83,18 +86,168 @@ page = st.sidebar.radio("Select Page", ["Generate Tests", "Run Tests", "History"
 if page == "Generate Tests":
     st.markdown('<div class="section-header">📝 Generate Test Cases & Scripts</div>', unsafe_allow_html=True)
     
-    with st.form("generation_form"):
-        feature_input = st.text_area(
-            "Feature Description",
-            placeholder="e.g., Login functionality, Shopping cart operations, Checkout process",
-            height=100
+    st.subheader("Input Source")
+    input_source = st.radio(
+        "Choose input source",
+        ["Manual Feature Description", "Fetch from Jira"],
+        horizontal=True
+    )
+    
+    # Initialize session state for Jira
+    if 'jira_feature_input' not in st.session_state:
+        st.session_state.jira_feature_input = ""
+    
+    if input_source == "Fetch from Jira":
+        st.subheader("Jira Integration")
+        jira_url_input = st.text_input(
+            "Jira URL",
+            value=os.getenv("JIRA_URL", ""),
+            placeholder="https://your-domain.atlassian.net"
+        )
+        jira_issue_key = st.text_input(
+            "Jira Issue Key",
+            placeholder="e.g., TEST-123"
         )
         
-        save_files = st.checkbox("Save Generated Files", value=True)
+        if st.button("Fetch User Story from Jira", type="secondary"):
+            if not jira_issue_key:
+                st.error("Please enter a Jira issue key")
+            else:
+                with st.spinner("Fetching user story from Jira..."):
+                    try:
+                        # Temporarily update Jira URL if provided
+                        if jira_url_input:
+                            os.environ["JIRA_URL"] = jira_url_input
+                        
+                        # Fetch issue from Jira
+                        issue = st.session_state.jira_tool.get_issue(jira_issue_key)
+                        
+                        st.info(f"Debug: Issue returned: {issue}")
+                        
+                        if issue:
+                            # Extract description and summary as user story
+                            summary = issue.get("summary", "")
+                            description = issue.get("description", "")
+                            
+                            st.info(f"Debug: Summary: {summary}")
+                            st.info(f"Debug: Description length: {len(description)}")
+                            
+                            st.session_state.jira_feature_input = f"{summary}\n\n{description}"
+                            st.info(f"Debug: Set session_state.jira_feature_input, length: {len(st.session_state.jira_feature_input)}")
+                            st.success(f"Successfully fetched user story from {jira_issue_key}")
+                            st.info("User story loaded! Click 'Generate Gherkin testcases & script' to proceed.")
+                            
+                            # Force UI rerun to show the fetched story
+                            st.rerun()
+                        else:
+                            st.error(f"Failed to fetch issue {jira_issue_key} from Jira")
+                            st.session_state.jira_feature_input = ""
+                    except Exception as e:
+                        import traceback
+                        st.error(f"Error fetching from Jira: {str(e)}")
+                        st.error(f"Stack trace: {traceback.format_exc()}")
+                        st.session_state.jira_feature_input = ""
         
-        submit_button = st.form_submit_button("Generate Gherkin testcases & script", type="primary")
+        # Display fetched user story
+        if st.session_state.jira_feature_input:
+            st.markdown('<div class="info-box">✅ User story fetched successfully!</div>', unsafe_allow_html=True)
     
-    if submit_button:
+    # For Jira source, use the fetched user story from session state
+    feature_input = ""
+    if input_source == "Fetch from Jira":
+        if not st.session_state.jira_feature_input:
+            st.warning("No user story fetched yet. Please click 'Fetch User Story from Jira' button above.")
+        else:
+            # Display the fetched user story
+            st.subheader("📝 User Story from Jira")
+            st.text_area(
+                "Feature Description",
+                value=st.session_state.jira_feature_input,
+                height=150,
+                disabled=True,
+                key="jira_display"
+            )
+            # Use session state directly for pipeline input
+            feature_input = st.session_state.jira_feature_input
+    
+    # Common controls
+    save_files = st.checkbox("Save Generated Files", value=True)
+    
+    # Generate button - handle both cases
+    if input_source == "Fetch from Jira":
+        generate_clicked = st.button("Generate Gherkin testcases & script", type="primary", key="jira_generate")
+    else:
+        with st.form("manual_form"):
+            feature_input = st.text_area(
+                "Feature Description",
+                placeholder="e.g., Login functionality, Shopping cart operations, Checkout process",
+                height=100,
+                key="manual_input"
+            )
+            save_files = st.checkbox("Save Generated Files", value=True, key="manual_save")
+            submit_button = st.form_submit_button("Generate Gherkin testcases & script", type="primary")
+    
+    # Handle pipeline execution
+    if input_source == "Fetch from Jira" and generate_clicked:
+        if not feature_input:
+            st.error("Please fetch a user story from Jira first by clicking the 'Fetch User Story from Jira' button")
+        else:
+            with st.spinner("Running AI-powered pipeline..."):
+                results = st.session_state.orchestrator.run_pipeline(
+                    feature_description=feature_input,
+                    save_files=save_files
+                )
+                st.session_state.last_results = results
+            
+            # Display results
+            if results['success']:
+                st.markdown('<div class="success-box">✅ Pipeline Completed Successfully!</div>', unsafe_allow_html=True)
+                
+                # Display Run ID
+                st.info(f"Run ID: {results.get('run_id', 'N/A')}")
+                
+                # Display step results
+                with st.expander("📊 Pipeline Steps", expanded=True):
+                    for step in results['steps']:
+                        status = "✅" if step['success'] else "❌"
+                        st.write(f"{status} **{step['step'].replace('_', ' ').title()}**")
+                        if not step['success']:
+                            error_msg = step.get('error', 'Unknown error')
+                            st.error(f"Error: {error_msg}")
+                            
+                            # Display stack trace if available
+                            if step.get('stack_trace'):
+                                with st.expander(f"🔍 Stack Trace for {step['step']}", expanded=False):
+                                    st.code(step['stack_trace'], language='text')
+                
+                # Display generated content
+                for step in results['steps']:
+                    if step['step'] == 'generate_testcases' and step.get('success'):
+                        with st.expander("📋 Generated Gherkin Test Cases", expanded=True):
+                            st.code(step.get('gherkin_content', ''), language='gherkin')
+                    
+                    if step['step'] == 'generate_scripts' and step.get('success'):
+                        with st.expander("🐍 Generated Playwright Scripts", expanded=True):
+                            st.code(step.get('script_content', ''), language='python')
+                    
+                    if step['step'] == 'analyze_coverage' and step.get('success'):
+                        with st.expander("🔍 Coverage Analysis", expanded=True):
+                            st.markdown(step.get('coverage_analysis', 'No analysis available'))
+                    
+                    if step['step'] == 'store_memory' and step.get('success'):
+                        with st.expander("🧠 Memory Storage", expanded=True):
+                            st.info("Test data has been stored in memory for future reference")
+                            if step.get('memory_id'):
+                                st.info(f"Memory ID: {step.get('memory_id')}")
+            else:
+                st.markdown('<div class="error-box">❌ Pipeline Failed</div>', unsafe_allow_html=True)
+                st.error(results.get('error', 'Unknown error'))
+                
+                # Display stack trace if available
+                if results.get('stack_trace'):
+                    with st.expander("🔍 Error Details (Stack Trace)", expanded=False):
+                        st.code(results['stack_trace'], language='text')
+    elif input_source == "Manual Feature Description" and submit_button:
         if not feature_input:
             st.error("Please enter a feature description")
         else:
@@ -120,6 +273,11 @@ if page == "Generate Tests":
                         if not step['success']:
                             error_msg = step.get('error', 'Unknown error')
                             st.error(f"Error: {error_msg}")
+                            
+                            # Display stack trace if available
+                            if step.get('stack_trace'):
+                                with st.expander(f"🔍 Stack Trace for {step['step']}", expanded=False):
+                                    st.code(step['stack_trace'], language='text')
                 
                 # Display generated content
                 for step in results['steps']:
@@ -143,6 +301,11 @@ if page == "Generate Tests":
             else:
                 st.markdown('<div class="error-box">❌ Pipeline Failed</div>', unsafe_allow_html=True)
                 st.error(results.get('error', 'Unknown error'))
+                
+                # Display stack trace if available
+                if results.get('stack_trace'):
+                    with st.expander("🔍 Error Details (Stack Trace)", expanded=False):
+                        st.code(results['stack_trace'], language='text')
 
 # Run Tests Page
 elif page == "Run Tests":

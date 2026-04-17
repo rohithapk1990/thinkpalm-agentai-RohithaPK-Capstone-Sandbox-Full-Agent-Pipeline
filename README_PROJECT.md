@@ -16,7 +16,7 @@ This is a comprehensive test automation framework for SauceDemo (https://www.sau
 
 ## Project Details
 
-This project is an AI-powered Agentic pipeline that integrates with OpenRouter API Key for fetching user story description from memory_tool, file_tool, test_runner_tool, report_tool and automatically generates:
+This project is an AI-powered Agentic pipeline that integrates with OpenRouter API Key for fetching user story description from memory_tool, file_tool, test_runner_tool, report_tool, jira_tool and automatically generates:
 
 - **BDD Test Scenarios**
 - **Playwright Automation Scripts**
@@ -26,11 +26,17 @@ The system uses a multi-agent architecture including:
 - **ScriptAgent**
 - **AnalysisAgent**
 - **Memory (Persistent Storage)**
+- **Jira Integration** (fetch user stories, create tickets for test failures, update status, add comments)
 
 Implemented using:
 - **memory/memory.json**
 - **MemoryTool**
   - Stores: Feature descriptions, Generated test cases, Scripts, Execution history
+- **JiraTool**
+  - Fetches user stories from Jira issues (with ADF to plain text conversion)
+  - Creates Jira tickets for test failures
+  - Updates ticket status
+  - Adds comments with test results
 - **Working UI and CLI**
   CLI → ui/cli.py
 Web UI → ui/streamlit_app.py
@@ -84,6 +90,7 @@ Suacedemo/
       file_tool.py          # File operations
       test_runner_tool.py   # Test execution
       report_tool.py        # Report generation
+      jira_tool.py         # Jira integration (create tickets, update status, add comments)
       __init__.py
 
     orchestrator/             # Pipeline coordination
@@ -132,19 +139,29 @@ Suacedemo/
 
 #### 2. Tool-Calling Architecture
 - **MemoryTool**: Persistent JSON-based storage for all pipeline data
-- **FileTool**: Saves feature files and test scripts to appropriate directories
+- **FileTool**: Saves feature files and test scripts to appropriate directories with proper filename sanitization
 - **TestRunnerTool**: Executes pytest tests and parses results
 - **ReportTool**: Generates HTML, text, and Allure reports
+- **JiraTool**: Jira integration for:
+  - Fetching user stories from Jira issues with automatic ADF (Atlassian Document Format) to plain text conversion
+  - Automatic ticket creation for test failures
+  - Status updates
+  - Adding comments with test results
 
 #### 3. Pipeline Orchestration
-- **Automated Workflow**: Feature description → Test cases → Scripts → Execution → Analysis
+- **Automated Workflow**: Feature description → Test cases → Scripts → Execution → Jira ticket creation (if failures) → Analysis
+- **Jira Integration**: Automatic Jira ticket creation for test failures with test results as comments
 - **Error Handling**: Graceful fallback templates when API unavailable
 - **Memory Persistence**: Stores all runs with feature, test cases, scripts, and coverage analysis
 
 #### 4. User Interfaces
 - **CLI Interface**: Command-line tool with generate, run, history, memory, clear commands
 - **Streamlit Web UI**: Modern web interface with:
-  - Test generation with feature descriptions
+  - Test generation with feature descriptions or Jira user story fetching
+  - Jira integration to fetch user stories directly from Jira issues
+    - Automatic ADF (Atlassian Document Format) to plain text conversion
+    - Display of fetched user story summary and description
+    - Editable user story before test generation
   - Test execution with detailed results
   - Execution history tracking
   - Memory statistics
@@ -346,6 +363,11 @@ except Exception as e:
 OPENROUTER_API_KEY=your_openrouter_api_key_here
 OPENROUTER_MODEL=openai/gpt-3.5-turbo
 
+# Jira Integration (for fetching user stories and creating tickets)
+JIRA_URL=https://your-domain.atlassian.net/
+JIRA_EMAIL=your-email@example.com
+JIRA_API_TOKEN=your-jira-api-token
+
 # Optional: Set base URL
 export BASE_URL=https://www.saucedemo.com
 
@@ -435,6 +457,10 @@ jobs:
 ✅ Complete test coverage for all SauceDemo features
 ✅ Human-readable dropdown labels for test selection
 ✅ VS Code integration for environment variables
+✅ Jira integration for fetching user stories with ADF to plain text conversion
+✅ Proper filename sanitization for generated files
+✅ State management fixes for Jira user story fetching
+✅ Result display logic for Jira case in Streamlit UI
 
 ### Planned Features
 1. **Parallel Test Execution** - Run multiple tests concurrently
