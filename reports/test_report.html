@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Execution Report</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1 { color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px; }
+        .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin: 20px 0; }
+        .stat-card { background: #f8f9fa; padding: 15px; border-radius: 6px; text-align: center; }
+        .stat-value { font-size: 2em; font-weight: bold; }
+        .stat-label { color: #666; font-size: 0.9em; }
+        .passed { color: #28a745; }
+        .failed { color: #dc3545; }
+        .section { margin: 20px 0; }
+        .section h2 { color: #007bff; }
+        pre { background: #f8f9fa; padding: 15px; border-radius: 6px; overflow-x: auto; }
+        .timestamp { color: #666; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Test Execution Report</h1>
+        <p class="timestamp">Generated: 2026-04-15 21:59:27</p>
+        
+        <p><strong>Feature:</strong> login</p>
+        
+        <div class="summary">
+            <div class="stat-card">
+                <div class="stat-value failed">12</div>
+                <div class="stat-label">Total Tests</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value passed">0</div>
+                <div class="stat-label">Passed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value failed">0</div>
+                <div class="stat-label">Failed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">0</div>
+                <div class="stat-label">Skipped</div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Execution Status</h2>
+            <p><strong>Result:</strong> ✗ FAILED</p>
+        </div>
+        
+        <div class="section">
+            <h2>Command</h2>
+            <pre>python -m pytest C:\Users\rohitha.p.DC\Desktop\Final project\tests\playwright -v</pre>
+        </div>
+        
+        <div class="section"><h2>Output</h2><pre>============================= test session starts =============================
+platform win32 -- Python 3.13.12, pytest-9.0.2, pluggy-1.6.0 -- C:\Users\rohitha.p.DC\AppData\Local\Programs\Python\Python313\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\rohitha.p.DC\Desktop\Final project
+plugins: allure-pytest-2.15.3, anyio-4.13.0, base-url-2.1.0, playwright-0.7.2
+collecting ... collected 10 items / 2 errors
+
+=================================== ERRORS ====================================
+_______________ ERROR collecting tests/playwright/test_login.py _______________
+..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\_pytest\python.py:507: in importtestmodule
+    mod = import_path(
+..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\_pytest\pathlib.py:587: in import_path
+    importlib.import_module(module_name)
+..\..\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\_pytest\assertion\rewrite.py:188: in exec_module
+    source_stat, co = _rewrite_test(fn, self.config)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\_pytest\assertion\rewrite.py:357: in _rewrite_test
+    tree = ast.parse(source, filename=strfn)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\AppData\Local\Programs\Python\Python313\Lib\ast.py:50: in parse
+    return compile(source, filename, mode, flags,
+E     File "C:\Users\rohitha.p.DC\Desktop\Final project\tests\playwright\test_login.py", line 1
+E       ```python
+E       ^
+E   SyntaxError: invalid syntax
+______________ ERROR collecting tests/playwright/test_logout.py _______________
+..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\_pytest\python.py:507: in importtestmodule
+    mod = import_path(
+..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\_pytest\pathlib.py:587: in import_path
+    importlib.import_module(module_name)
+..\..\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\_pytest\assertion\rewrite.py:188: in exec_module
+    source_stat, co = _rewrite_test(fn, self.config)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\_pytest\assertion\rewrite.py:357: in _rewrite_test
+    tree = ast.parse(source, filename=strfn)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\AppData\Local\Programs\Python\Python313\Lib\ast.py:50: in parse
+    return compile(source, filename, mode, flags,
+E     File "C:\Users\rohitha.p.DC\Desktop\Final project\tests\playwright\test_logout.py", line 1
+E       Here is a Playwright Python test script using Page Object Model for the provided Gherkin feature. The script is structured according to the existing page objects and follows pytest conventions:
+E                 ^^^^^^^^^^
+E   SyntaxError: invalid syntax
+=========================== short test summary info ===========================
+ERROR tests/playwright/test_login.py
+ERROR tests/playwright/test_logout.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!
+============================== 2 errors in 0.70s ==============================
+</pre></div>
+        
+        
+    </div>
+</body>
+</html>
+            
